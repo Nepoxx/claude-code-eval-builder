@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "eval cases.yaml",
+  "type": "object",
+  "required": ["cases"],
+  "properties": {
+    "cases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/case" }
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "required": ["name", "base", "head", "expected_findings"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string", "maxLength": 100,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "description": "unique in the set"
+        },
+        "base": { "type": "string", "pattern": "^[0-9a-f]{40}$",
+                  "description": "ancestor commit, full SHA lower case" },
+        "head": { "type": "string", "pattern": "^[0-9a-f]{40}$",
+                  "description": "must differ from base and hold one change" },
+        "title": { "type": "string", "description": "classifier target only" },
+        "description": { "type": "string", "description": "classifier target only" },
+        "source": { "type": "string", "description": "provenance, e.g. 'PR 4812, reverted in PR 4890'" },
+        "split":  { "enum": ["test"], "description": "held out from tuning" },
+        "expected": { "type": "object", "description": "classifier target: { risk: high }" },
+        "expected_findings": {
+          "type": "array",
+          "description": "empty array means this is a healthy PR (a control)",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "labels": {
+          "type": "array",
+          "description": "written by the CLI after a run; leave out when authoring cases",
+          "items": {
+            "type": "object",
+            "required": ["answer", "file", "summary"],
+            "properties": { "answer": { "enum": ["real", "not_worth_raising"] } }
+          }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["file", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "file":             { "type": "string" },
+        "line":             { "type": "integer", "minimum": 1 },
+        "severity":         { "enum": ["important", "nit"], "default": "important" },
+        "summary":          { "type": "string", "maxLength": 200 },
+        "failure_scenario": { "type": "string", "default": "" }
+      }
+    }
+  }
+}

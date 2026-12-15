@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "eval config.yaml",
+  "type": "object",
+  "required": ["version", "target"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "target":  { "type": "string", "pattern": "^(claude/code_review|[a-z0-9._-]+/[a-z0-9._-]+)$" },
+    "reps":    { "type": "integer", "minimum": 1, "default": 3 },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level":        { "enum": ["medium", "high", "xhigh", "max"] },
+        "max_findings": { "oneOf": [{ "type": "string", "enum": ["default", "all"] },
+                                     { "type": "integer", "minimum": 1, "maximum": 20 }] }
+      }
+    }
+  }
+}
